@@ -11,7 +11,7 @@ const dateLabel = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month
 
 export async function fetchMyBookings(userId) {
   const { data: rows, error } = await supabase.from('bookings')
-    .select('id, student_id, cfi_id, plane_id, starts_at, goal, flight_hours, ground_hours, status, quote, actual_hobbs, final_split, card_ready, cancel_reason, cancelled_by, conditions, split_pending, hold_until, proposed_by, proposal_expires, purpose, gift_id')
+    .select('id, student_id, cfi_id, plane_id, starts_at, goal, flight_hours, ground_hours, status, quote, actual_hobbs, final_split, card_ready, cancel_reason, cancelled_by, conditions, split_pending, hold_until, proposed_by, proposal_expires, purpose')
     .order('starts_at', { ascending: false }).limit(200);
   if (error) throw error;
   const planeIds = [...new Set(rows.map((b) => b.plane_id).filter(Boolean))];
@@ -70,7 +70,7 @@ export async function fetchMyBookings(userId) {
         : (final ? (final.charged ?? final.total) : b.quote?.total || 0),
       actualHobbs: b.actual_hobbs != null ? Number(b.actual_hobbs) : null,
       conditions: b.conditions || {}, actualGround: b.final_split?.final?.groundHours ?? null,
-      share, method: 'card', giftApplied: Number(final?.giftApplied || 0), usesGift: !!b.gift_id,
+      share, method: 'card',
       reviewedCfi: (myReviews || []).some((x) => x.booking_id === b.id && x.subject === 'cfi'),
       reviewedPlane: (myReviews || []).some((x) => x.booking_id === b.id && x.subject === 'plane'),
       // For the instructor/owner: was their share paid out, or held until payouts are set up?
@@ -152,4 +152,22 @@ export async function fetchDebriefsIWrote(uid) {
   const { data, error } = await supabase.from('debriefs').select('id, booking_id, student_id, flown_on, went_well, needs_work, next_plan, acknowledged, student_note').eq('cfi_id', uid).order('flown_on', { ascending: false });
   if (error) throw error;
   return data;
+}
+
+// A plain-text copy of the student's training record (flights, hours, debriefs) to keep.
+export function trainingRecordText({ name, flights, debriefs }) {
+  const H = hoursFromFlights(flights);
+  const lines = [
+    `Positive Rate training record — ${name || 'Pilot'}`,
+    `Exported ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+    '',
+    `Total ${H.total} hr · dual ${H.dual} · solo ${H.solo} · dual XC ${H.dualXC} · solo XC ${H.soloXC} · night ${H.night} · instrument ${H.instrument} · ground ${H.ground}`,
+    '',
+    'FLIGHTS',
+    ...flights.map((f) => `${f.date} · ${f.goal || 'Flight'} · ${f.tail || ''} · ${f.actualHobbs ?? f.flightHours} hr${f.cfiName ? ` · ${f.cfiName}` : ' · solo'}`),
+    '',
+    'DEBRIEFS',
+    ...(debriefs || []).flatMap((d) => [`${d.flown_on}`, d.went_well ? `  Went well: ${d.went_well}` : null, d.needs_work ? `  Needs work: ${d.needs_work}` : null, d.next_plan ? `  Next: ${d.next_plan}` : null].filter(Boolean)),
+  ];
+  return lines.join('\n');
 }
