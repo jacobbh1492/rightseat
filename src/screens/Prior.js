@@ -7,6 +7,7 @@ import { PPL_MINIMUMS, r2 } from '../logic';
 import { PROGRAMS, WHERE, LAST_FLIGHT, PRIOR_ENDORSEMENTS, DEMO_IMPORT, emptyPrior, HOUR_KEYS, lessonState } from '../progress';
 import { C, Card, SectionTitle, Button, Tag, Chip, Toggle, Field, MultiSelect, Avatar, pickImages , Icon } from '../ui';
 import { Header } from './Details';
+import { SHOW_SAMPLES } from '../backend/config';
 
 const STEPS = ['Background', 'Hours', 'Lessons', 'Endorsements', 'Review'];
 const num = (v) => (v === '' || isNaN(+v) ? 0 : r2(+v));
@@ -91,12 +92,11 @@ export function PriorExperience({ nav, params }) {
 
         {step === 1 && (
           <>
-            <Text style={s.lead}>Fastest: photograph your logbook’s totals page (or the last few pages) and we’ll read the columns.</Text>
+            <Text style={s.lead}>Type the totals from your logbook. Add a photo of the totals page so your instructor can check them.</Text>
             <View style={{ flexDirection: 'row' }}>
-              <Button title="📷 Snap logbook" style={{ flex: 1, marginRight: 8, paddingVertical: 12 }} onPress={async () => { const u = await pickImages(true); set('files')([...p.files, ...u]); importDemo('logbook-photo'); }} />
-              <Button title="Import CSV" variant="outline" style={{ flex: 1, paddingVertical: 12 }} onPress={() => importDemo('foreflight')} />
+              <Button title="📷 Add logbook photo" variant="outline" style={{ flex: 1, paddingVertical: 12 }} onPress={async () => { const u = await pickImages(true); if (u.length) set('files')([...p.files, ...u]); }} />
             </View>
-            <Text style={s.hint}>CSV from ForeFlight, MyFlightbook, LogTen or Garmin Pilot. No logbook handy? Type the totals below.</Text>
+            <Text style={s.hint}>No logbook handy? Type your best estimate; your instructor confirms it later.</Text>
             {p.files.length > 0 && (
               <ScrollView horizontal style={{ marginTop: 8 }}>
                 {p.files.map((u, i) => <Image key={i} source={{ uri: u }} style={{ width: 70, height: 70, borderRadius: 10, marginRight: 6 }} />)}
@@ -181,8 +181,8 @@ export function PriorExperience({ nav, params }) {
               })}
             </Card>
             <Button title={p.files.length ? `📷 ${p.files.length} photo${p.files.length > 1 ? 's' : ''} attached · add more` : '📷 Photograph endorsement pages'} variant="outline" style={{ paddingVertical: 12 }} onPress={async () => { const u = await pickImages(true); if (u.length) set('files')([...p.files, ...u]); }} />
-            {!signedIn && <SectionTitle>Medical & student certificate</SectionTitle>}
-            {!signedIn && <Card style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => nav.push('Verification')}>
+            {!signedIn && SHOW_SAMPLES && <SectionTitle>Medical & student certificate</SectionTitle>}
+            {!signedIn && SHOW_SAMPLES && <Card style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => nav.push('Verification')}>
               <Text style={{ flex: 1, color: C.text }}>Verified in your Verification center</Text>
               <Tag label={`${pilot.medical} ✓`} color={C.green} bg="#DDF3E8" />
             </Card>}

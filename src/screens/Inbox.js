@@ -5,7 +5,8 @@ import { useAuth } from '../backend/auth';
 import { fetchThreads, threadWith, fetchMessages, sendMessage as sendLive, markRead, subscribe } from '../backend/messages';
 import { PACKS } from '../data';
 import { money2, scanMessage } from '../logic';
-import { C, Card, Avatar, SectionTitle, Button, Tag, Icon, Sheet } from '../ui';
+import { C, Card, Avatar, SectionTitle, Button, Tag, Icon, Sheet, SignInGate } from '../ui';
+import { SHOW_SAMPLES } from '../backend/config';
 import { PlaneImage } from '../art';
 import { Header } from './Details';
 
@@ -24,6 +25,7 @@ const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).map(
 export function Inbox({ nav }) {
   const auth = useAuth();
   if (auth?.session) return <LiveInbox nav={nav} uid={auth.session.user.id} />;
+  if (!SHOW_SAMPLES) return <SignInGate nav={nav} icon="chat" title="Sign in to see your messages" body="Chat with instructors and plane owners about lessons and rentals." />;
   return <DemoInbox nav={nav} />;
 }
 
@@ -129,6 +131,10 @@ export function Chat({ nav, params }) {
   const plane = store.getPlane(params.key);
   const other = params.other || (cfi?.live ? cfi.id : plane?.live ? plane.ownerId : null);
   if (auth?.session && isUuid(other)) return <LiveChat nav={nav} params={params} uid={auth.session.user.id} other={other} cfi={cfi} plane={plane} />;
+  if (!SHOW_SAMPLES) {
+    if (auth?.session) return <View style={{ flex: 1, backgroundColor: C.bg }}><Header nav={nav} title="Message" /><Text style={{ color: C.sub, padding: 20, textAlign: 'center' }}>This conversation isn’t available.</Text></View>;
+    return <View style={{ flex: 1 }}><Header nav={nav} title="Message" /><SignInGate nav={nav} icon="chat" title="Sign in to send a message" body="Instructors and owners reply in the app, and you’ll get a notification when they do." /></View>;
+  }
   if (auth?.session && (cfi || plane) && !cfi?.live && !plane?.live) return <DemoChat nav={nav} params={params} />;
   return <DemoChat nav={nav} params={params} />;
 }

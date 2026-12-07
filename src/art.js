@@ -137,7 +137,7 @@ export function PlaneGallery({ plane, height = 220 }) {
       </View>
       <View style={g.count}>
         <Text style={g.countText}>
-          {(plane.photos || []).length ? `${i + 1}/${items.length} photos` : 'Owner photos coming soon'}
+          {(plane.photos || []).length ? `${i + 1}/${items.length} photos` : 'No photos yet'}
         </Text>
       </View>
     </View>

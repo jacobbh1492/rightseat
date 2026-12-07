@@ -6,6 +6,7 @@ import { ymdIn } from '../renterChecks';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useStore, money } from '../store';
 import { PLANS, CFI_STUDENTS, SEED_PAIRS } from '../data';
+import { SHOW_SAMPLES } from '../backend/config';
 import { money2, slotStatus, SLOTS, FEES, r2, pairMetrics, dateLabel } from '../logic';
 import { C, Card, Avatar, SectionTitle, Button, Row, Tag, Stat, Field, Toggle, Stars, Chip, Icon } from '../ui';
 import { PlaneImage } from '../art';
@@ -148,7 +149,7 @@ export function CfiDashboard({ nav }) {
 
 export function OwnerDashboard({ nav, params, asTab }) {
   const { myPlaneIds, getPlane, addSquawk, resolveSquawk, planeRole, teaching } = useStore();
-  const ids = myPlaneIds.length ? myPlaneIds : ['p2'];
+  const ids = myPlaneIds.length ? myPlaneIds : SHOW_SAMPLES ? ['p2'] : [];
   const [sel, setSel] = useState(params?.planeId && ids.includes(params.planeId) ? params.planeId : ids[0]);
   const role = planeRole(sel) || 'owner';
   const [people, setPeople] = useState(null);
@@ -161,6 +162,18 @@ export function OwnerDashboard({ nav, params, asTab }) {
   const [sq, setSq] = useState('');
   const [grounding, setGrounding] = useState(false);
   const p = getPlane(sel);
+  // No plane yet (or it hasn't loaded): the setup checklist, not a sample plane.
+  if (!p) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        {!asTab && <Header nav={nav} title="Aircraft owner" />}
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+          {asTab && <Text style={{ fontSize: 28, fontWeight: '900', color: C.text, marginBottom: 12 }} accessibilityRole="header">Aircraft</Text>}
+          <OwnerSetup nav={nav} plane={null} />
+        </ScrollView>
+      </View>
+    );
+  }
   const left = r2(p.next100At - p.hobbsTotal);
   const open = p.squawks.filter((q) => q.status === 'open');
   const grounded = p.live
@@ -277,7 +290,7 @@ export function OwnerDashboard({ nav, params, asTab }) {
 function OwnerSetup({ nav, plane }) {
   const items = [
     ['List your plane', 'Photos, rates and renter rules', !!plane, () => nav.push('PlaneForm')],
-    ['Verify it', 'FAA registration and insurance', !!(plane && plane.insured && plane.airworthyVerified), () => nav.push('Verification', plane ? { planeId: plane.id } : {})],
+    ['Verify it', 'FAA registration and insurance', !!(plane && plane.insured && plane.airworthyVerified), () => nav.push('GetVerified')],
     ['Set up payouts', 'So rental income reaches your bank', false, () => nav.goTab('OwnerEarnings')],
     ['Approve instructors', 'Who can teach and do checkouts in it', !!(plane && plane.approvedCfiIds?.length), () => plane ? nav.push('PlanePeople', { planeId: plane.id }) : nav.push('PlaneForm')],
     ['Add your mechanic', 'Optional · they see squawks and inspections', false, () => plane ? nav.push('Maintenance', { planeId: plane.id }) : nav.push('PlaneForm')],
@@ -301,6 +314,9 @@ function OwnerSetup({ nav, plane }) {
   );
 }
 
+// v1: fees and launch codes only. Paid plans (CFI Pro, School Pro) come back with in-app purchase.
+const PAID_PLANS_ENABLED = false;
+
 export function Plans({ nav }) {
   const { myCfiId, getCfi } = useStore();
   const c = myCfiId ? getCfi(myCfiId) : null;
@@ -321,10 +337,10 @@ export function Plans({ nav }) {
       {current ? <Tag label="Your plan" color={C.green} bg={C.greenBg} /> : p.price ? <Text style={{ color: C.sub, fontSize: 13, marginTop: 10 }}>Coming soon. We’ll let you know when you can switch.</Text> : null}
     </Card>
   );
-  const fees = [['Students & renters', '$10 booking fee per lesson or rental ($5 with a School Pro school)'], ['Instructors', '5% of a new student’s first lesson; $0 on repeat students; $0 on CFI Pro'], ['Plane owners', '8% of rental revenue'], ['Flight schools', 'Monthly plan below; your split with instructors is yours to set']];
+  const fees = [['Students & renters', '$10 booking fee per lesson or rental ($5 with a School Pro school)'], ['Instructors', '5% of a new student’s first lesson; $0 on repeat students; $0 on CFI Pro'], ['Plane owners', '8% of rental revenue'], ...(PAID_PLANS_ENABLED ? [['Flight schools', 'Monthly plan below; your split with instructors is yours to set']] : [])];
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Header nav={nav} title="Plans & fees" />
+      <Header nav={nav} title={PAID_PLANS_ENABLED ? 'Plans & fees' : 'Fees & launch codes'} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
         <Text style={k.group}>Fees</Text>
         <Card style={{ paddingVertical: 4 }}>
@@ -339,12 +355,15 @@ export function Plans({ nav }) {
           <Text style={{ fontWeight: '900', color: C.green, flex: 1 }}>Have a launch code?</Text>
           <Text style={{ color: C.green, fontWeight: '800' }}>Enter code ›</Text>
         </Pressable>
+        {c?.pro && <Card style={{ marginTop: 12 }}><Text style={{ fontWeight: '900', color: C.text }}>CFI Pro is on</Text><Text style={{ color: C.body, marginTop: 4, lineHeight: 20 }}>0% host fees and free instant payouts from your launch code.</Text></Card>}
+        {PAID_PLANS_ENABLED && <>
         <Text style={k.group}>Instructors</Text>
         {PLANS.cfi.map((p) => card(p, c ? (p.id === 'pro') === !!c.pro : false))}
         <Text style={k.group}>Plane owners</Text>
         {PLANS.owner.map((p) => card(p, false))}
         <Text style={k.group}>Flight schools</Text>
         {PLANS.school.map((p) => card(p, false))}
+        </>}
       </ScrollView>
     </View>
   );

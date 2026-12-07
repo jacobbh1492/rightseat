@@ -4,7 +4,8 @@ import { useStore, money } from '../store';
 import { SYLLABUS } from '../data';
 import { PPL_MINIMUMS, costProjection, hoursUntil, money2, r2 } from '../logic';
 import { ALL_LESSONS, lessonState, doneCount, nextLessons, allHours, allEndorsements, upcomingEndorsements, hasPrior } from '../progress';
-import { C, Card, Avatar, SectionTitle, Button, Row, Tag, Chip, Toggle, Tabs, Icon } from '../ui';
+import { C, Card, Avatar, SectionTitle, Button, Row, Tag, Chip, Toggle, Tabs, Icon, SignInGate } from '../ui';
+import { SHOW_SAMPLES } from '../backend/config';
 import { DebriefCard, FocusAreas } from './Debrief';
 import { useAuth } from '../backend/auth';
 import LiveTraining from './LiveTraining';
@@ -34,6 +35,7 @@ const STATE_UI = {
 export default function Training({ nav }) {
   const auth = useAuth();
   if (auth?.session) return <LiveTraining nav={nav} />;
+  if (!SHOW_SAMPLES) return <SignInGate nav={nav} icon="book" title="Sign in to track your training" body="Your lessons, debriefs, hours toward FAA minimums and endorsements, all in one place." />;
   return <DemoTraining nav={nav} />;
 }
 

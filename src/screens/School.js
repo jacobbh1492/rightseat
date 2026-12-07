@@ -60,7 +60,7 @@ export function SchoolDashboard({ nav }) {
     const steps = [
       ['Create your school page', 'Name, logo, programs and prices', () => nav.push('SchoolForm')],
       ['Add your instructors', 'Invite them by email; they accept your terms', null],
-      ['Import from Flight Schedule Pro', 'Coming soon. Email support and we’ll import for you.', () => nav.push('Help')],
+      ['Import from Flight Schedule Pro', 'Email support and we’ll import your people, aircraft and reservations for you.', () => nav.push('Help')],
       ['Add your fleet', 'List planes or link ones already listed', () => nav.push('PlaneForm')],
       ['Set up payouts', 'So your share reaches the school’s bank', null],
       ['Set your revenue split', 'Easier once instructors are in', null],

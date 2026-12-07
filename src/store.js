@@ -13,11 +13,17 @@ import { quote, scanMessage, hoursUntil, FEES, r2 } from './logic';
 import { extract, runChecks, decide, expiryOf, fmt, addMonths, DOC_TYPES } from './verification';
 import { allHours, nextLessons, emptyPrior } from './progress';
 import { SEED_DEBRIEFS, withLabels, isEmptyDebrief, lockInfo } from './debrief';
+import { SHOW_SAMPLES } from './backend/config';
+
+// With samples off, nobody starts with a made-up student record, inbox or listings.
+const BLANK_PILOT = { name: '', certificate: '', medical: '', medicalValid: false, medicalExpires: '', idVerified: false, checkouts: [], soloEndorsements: [], landings90: 0 };
+const BLANK_TRAINING = { ...TRAINING, cfiId: null, planeId: null, completed: 0, hours: Object.fromEntries(Object.keys(TRAINING.hours).map((k) => [k, 0])), spent: 0, knowledgeTest: { status: 'Not taken' }, endorsements: [] };
 
 const Ctx = createContext(null);
 const today = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 function seedRequests() {
+  if (!SHOW_SAMPLES) return [];
   return SAMPLE_REQUESTS.map((r) => {
     const cfi = CFIS.find((c) => c.id === r.cfiId);
     const plane = PLANES.find((p) => p.id === r.planeId);
@@ -39,6 +45,7 @@ function makeDoc(type, ctx, scenario = 'clean', extra = {}) {
 }
 
 function seedDocs() {
+  if (!SHOW_SAMPLES) return { me: {}, cfi: {} };
   const me = { name: PILOT.name, certificate: PILOT.certificate, totalHours: TRAINING.hours.total, dual: TRAINING.hours.dual };
   const p2 = PLANES.find((p) => p.id === 'p2');
   const pc = { name: p2.ownerName, plane: p2 };
@@ -70,6 +77,7 @@ function queueItem(id, who, role, type, ctx, scenario, overrides, submitted, tar
 }
 
 function seedQueue() {
+  if (!SHOW_SAMPLES) return [];
   const p2 = PLANES.find((p) => p.id === 'p2');
   const p5 = PLANES.find((p) => p.id === 'p5');
   return [
@@ -82,9 +90,9 @@ function seedQueue() {
 }
 
 export function StoreProvider({ children }) {
-  const [cfis, setCfis] = useState(CFIS);
-  const [planes, setPlanes] = useState(PLANES);
-  const [schools, setSchools] = useState(SCHOOLS);
+  const [cfis, setCfis] = useState(SHOW_SAMPLES ? CFIS : []);
+  const [planes, setPlanes] = useState(SHOW_SAMPLES ? PLANES : []);
+  const [schools, setSchools] = useState(SHOW_SAMPLES ? SCHOOLS : []);
   const [requests, setRequests] = useState(seedRequests);
   const [myCfiId, setMyCfiId] = useState(null);
   const [myPlaneIds, setMyPlaneIds] = useState([]);
@@ -95,16 +103,18 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = useState([]);
   // Saved instructors and planes survive restarts on this phone.
   useEffect(() => { AsyncStorage.getItem(FAV_KEY).then((v) => { if (v) setFavorites(JSON.parse(v)); }).catch(() => {}); }, []);
-  const [pilot] = useState(PILOT);
-  const [training, setTraining] = useState(() => ({ ...TRAINING, appDone: SYLLABUS.flatMap((x) => x.lessons).slice(0, TRAINING.completed), prior: null, debriefs: SEED_DEBRIEFS.map(withLabels), sharing: { cfiIds: ['c1'], includeDebriefs: true } }));
-  const [wallet, setWallet] = useState(WALLET);
-  const [threads, setThreads] = useState(THREADS);
+  const [pilot] = useState(SHOW_SAMPLES ? PILOT : BLANK_PILOT);
+  const [training, setTraining] = useState(() => (SHOW_SAMPLES
+    ? { ...TRAINING, appDone: SYLLABUS.flatMap((x) => x.lessons).slice(0, TRAINING.completed), prior: null, debriefs: SEED_DEBRIEFS.map(withLabels), sharing: { cfiIds: ['c1'], includeDebriefs: true } }
+    : { ...BLANK_TRAINING, appDone: [], prior: null, debriefs: [], sharing: { cfiIds: [], includeDebriefs: true } }));
+  const [wallet, setWallet] = useState(SHOW_SAMPLES ? WALLET : { balance: 0, transactions: [] });
+  const [threads, setThreads] = useState(SHOW_SAMPLES ? THREADS : []);
   const [plans, setPlans] = useState({ school: null });
   const [payouts, setPayouts] = useState({});
   const timers = useRef([]);
   const [profile, setProfile] = useState({ onboarded: false, roles: [], stage: null, airport: 'KPIE' });
   const [docs, setDocs] = useState(seedDocs);
-  const [affiliations, setAffiliations] = useState(AFFILIATIONS);
+  const [affiliations, setAffiliations] = useState(SHOW_SAMPLES ? AFFILIATIONS : []);
   const [queue, setQueue] = useState(seedQueue);
   const [automation, setAutomation] = useState({ autoApproved: 412, reviewed: 97, rejected: 14 });
 
