@@ -12,3 +12,9 @@ export const SHOW_SAMPLES = false;
 // Flight-school pages, school dashboards and instructor affiliations are kept on the
 // phone only (not saved to the server yet), so they're hidden until that's built.
 export const SCHOOLS_ENABLED = false;
+
+// Apple's App Review account. Signed in with it, the app adds the sample listings
+// (each marked "Sample"; booking them is simulated and charges nothing) so a reviewer
+// can try the flows before real instructors and planes are listed. Nobody else sees them.
+export const REVIEW_EMAIL = 'appreview@positiverateflying.com';
+export const isSampleViewer = (email) => SHOW_SAMPLES || String(email || '').trim().toLowerCase() === REVIEW_EMAIL;

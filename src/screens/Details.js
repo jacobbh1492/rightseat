@@ -5,7 +5,7 @@ import { useAuth } from '../backend/auth';
 import { View, Text, ScrollView, Pressable, StyleSheet, Image } from 'react-native';
 import { useStore, money } from '../store';
 import { AIRPORTS } from '../data';
-import { C, Card, Avatar, Tag, Stars, Stat, Row, SectionTitle, Button, ReviewCard, OwnerBadge, Icon, IconButton, Banner } from '../ui';
+import { C, Card, Avatar, Tag, Stars, Stat, Row, SectionTitle, Button, ReviewCard, OwnerBadge, Icon, IconButton, Banner, SampleBanner } from '../ui';
 import { nextOpening, weekStrip } from '../listingInfo';
 import { PlaneGallery, PlaneImage } from '../art';
 import { VerifiedCard } from './Verify';
@@ -43,6 +43,7 @@ export function CfiDetail({ nav, params }) {
         }
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
+        {c.sample && <SampleBanner />}
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
           <Avatar initials={c.initials} color={c.color} size={84} photo={c.photo} />
           <View style={{ flex: 1, marginLeft: 14 }}>
@@ -185,6 +186,7 @@ export function PlaneDetail({ nav, params }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <PlaneGallery plane={p} />
         <View style={{ padding: 16 }}>
+          {p.sample && <SampleBanner />}
           <Text style={{ color: C.text, fontWeight: '900', fontSize: 22 }}>{p.year} {p.make} {p.model}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
             <Text style={ds.sub}>{p.tail} · {p.homeAirport} · {p.category}-engine</Text>

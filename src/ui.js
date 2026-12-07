@@ -512,3 +512,20 @@ export function SignInGate({ nav, icon = 'user', title, body }) {
     </View>
   );
 }
+
+// Marks sample listings (shown only to the App Review account).
+export function SampleTag() {
+  return (
+    <View style={{ backgroundColor: '#FEF3C7', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, marginLeft: 6 }} accessible accessibilityLabel="Sample listing">
+      <Text style={{ color: '#92400E', fontWeight: '900', fontSize: 11, letterSpacing: 0.3 }}>SAMPLE</Text>
+    </View>
+  );
+}
+export function SampleBanner() {
+  return (
+    <View style={{ backgroundColor: '#FEF3C7', borderColor: '#F59E0B', borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 12 }}>
+      <Text style={{ color: '#92400E', fontWeight: '900' }}>Sample listing</Text>
+      <Text style={{ color: '#92400E', marginTop: 2, lineHeight: 18 }}>Shown to the App Review account only. Booking it is simulated: nothing is sent to anyone and no card is charged.</Text>
+    </View>
+  );
+}

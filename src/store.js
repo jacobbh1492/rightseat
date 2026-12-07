@@ -13,7 +13,7 @@ import { quote, scanMessage, hoursUntil, FEES, r2 } from './logic';
 import { extract, runChecks, decide, expiryOf, fmt, addMonths, DOC_TYPES } from './verification';
 import { allHours, nextLessons, emptyPrior } from './progress';
 import { SEED_DEBRIEFS, withLabels, isEmptyDebrief, lockInfo } from './debrief';
-import { SHOW_SAMPLES } from './backend/config';
+import { SHOW_SAMPLES, isSampleViewer } from './backend/config';
 
 // With samples off, nobody starts with a made-up student record, inbox or listings.
 const BLANK_PILOT = { name: '', certificate: '', medical: '', medicalValid: false, medicalExpires: '', idVerified: false, checkouts: [], soloEndorsements: [], landings90: 0 };
@@ -46,6 +46,10 @@ function makeDoc(type, ctx, scenario = 'clean', extra = {}) {
 
 function seedDocs() {
   if (!SHOW_SAMPLES) return { me: {}, cfi: {} };
+  return seedDocsFor();
+}
+
+function seedDocsFor() {
   const me = { name: PILOT.name, certificate: PILOT.certificate, totalHours: TRAINING.hours.total, dual: TRAINING.hours.dual };
   const p2 = PLANES.find((p) => p.id === 'p2');
   const pc = { name: p2.ownerName, plane: p2 };
@@ -103,7 +107,7 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = useState([]);
   // Saved instructors and planes survive restarts on this phone.
   useEffect(() => { AsyncStorage.getItem(FAV_KEY).then((v) => { if (v) setFavorites(JSON.parse(v)); }).catch(() => {}); }, []);
-  const [pilot] = useState(SHOW_SAMPLES ? PILOT : BLANK_PILOT);
+  const [pilot, setPilot] = useState(SHOW_SAMPLES ? PILOT : BLANK_PILOT);
   const [training, setTraining] = useState(() => (SHOW_SAMPLES
     ? { ...TRAINING, appDone: SYLLABUS.flatMap((x) => x.lessons).slice(0, TRAINING.completed), prior: null, debriefs: SEED_DEBRIEFS.map(withLabels), sharing: { cfiIds: ['c1'], includeDebriefs: true } }
     : { ...BLANK_TRAINING, appDone: [], prior: null, debriefs: [], sharing: { cfiIds: [], includeDebriefs: true } }));
@@ -120,6 +124,23 @@ export function StoreProvider({ children }) {
 
   // Live listings from the database go first; the sample listings stay for browsing.
   const auth = useAuth();
+  // App Review account only: add the sample listings, marked as samples.
+  const sampleViewer = isSampleViewer(auth?.session?.user?.email);
+  useEffect(() => {
+    if (SHOW_SAMPLES) return;
+    const mark = (x) => ({ ...x, sample: true });
+    if (sampleViewer) {
+      setCfis((prev) => [...prev.filter((c) => c.live), ...CFIS.map(mark)]);
+      setPlanes((prev) => [...prev.filter((p) => p.live), ...PLANES.map(mark)]);
+      setPilot(PILOT);
+      setDocs((d) => ({ ...d, me: { ...seedDocsFor().me, ...(d.me || {}) } }));
+    } else {
+      setCfis((prev) => prev.filter((c) => c.live));
+      setPlanes((prev) => prev.filter((p) => p.live));
+      setPilot(BLANK_PILOT);
+      setRequests((prev) => prev.filter((r) => r.live));
+    }
+  }, [sampleViewer]);
   const refreshListings = async () => {
     const uid = auth?.session?.user?.id || null;
     const { cfis: lc, planes: lp } = await fetchLiveListings(uid);
