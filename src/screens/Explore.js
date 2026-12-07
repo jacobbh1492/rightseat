@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, Image, StyleSheet } from 'react-native';
 import { useStore, money } from '../store';
 import { AIRPORTS, OWNER_TYPES } from '../data';
-import { C, Card, Chip, Avatar, Tag, Stars, Icon, IconButton, Sheet, Button, Tabs, Logo, Slider } from '../ui';
+import { C, Card, Chip, Avatar, Tag, Stars, Icon, IconButton, Sheet, Button, Tabs, Logo, Slider, SampleTag } from '../ui';
 import { AircraftArt } from '../art';
 import { cfiScore } from '../logic';
 import { nextOpening, planeStatus, plural } from '../listingInfo';
@@ -306,6 +306,7 @@ function LessonGroup({ g, nav }) {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={st.cardTitle} numberOfLines={1}>{c.name}</Text>
             <VerifiedMark on={c.verified} />
+            {c.sample && <SampleTag />}
           </View>
           <Stars rating={c.rating} count={c.reviewCount} />
         </View>
@@ -338,6 +339,7 @@ export function CfiCard({ c, nav }) {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={[st.cardTitle, { flexShrink: 1 }]} numberOfLines={1}>{c.name}</Text>
             <VerifiedMark on={c.verified} />
+            {c.sample && <SampleTag />}
           </View>
           <Text style={st.cardSub} numberOfLines={1}>{school ? school.name : 'Independent instructor'} · {c.homeAirport}</Text>
           <Stars rating={c.rating} count={c.reviewCount} />
@@ -371,7 +373,7 @@ export function PlaneCard({ p, nav }) {
       <PlanePhoto p={p} height={170} radius={12} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10 }}>
         <View style={{ flex: 1, paddingRight: 10 }}>
-          <Text style={st.cardTitle}>{p.year} {p.make} {p.model}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={[st.cardTitle, { flexShrink: 1 }]}>{p.year} {p.make} {p.model}</Text>{p.sample && <SampleTag />}</View>
           <Text style={st.cardSub}>{p.tail} · {p.homeAirport} · {p.ownerName}</Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>

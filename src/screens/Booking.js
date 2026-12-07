@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useStore, money } from '../store';
 import { SYLLABUS } from '../data';
 import { quote, isRepeat, bookingChecks, money2, dateLabel, timeLabel, hoursUntil, FEES, r2 } from '../logic';
-import { C, Card, Avatar, Chip, Row, SectionTitle, Button, Stepper, Tag, StarPicker, Field, VerifiedBadge, Toggle, Icon, Banner } from '../ui';
+import { C, Card, Avatar, Chip, Row, SectionTitle, Button, Stepper, Tag, StarPicker, Field, VerifiedBadge, Toggle, Icon, Banner, SampleBanner } from '../ui';
 
 function Step({ n, title, done }) {
   return (
@@ -276,6 +276,7 @@ export function RequestLesson({ nav, params }) {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Header nav={nav} title={cfi ? 'Book a lesson' : 'Rent solo'} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 150 }}>
+        {(cfi?.sample || plane?.sample) && <SampleBanner />}
         <Step n={1} title="Instructor" done={!!cfi || (!!plane && plane.soloRental)} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {plane && plane.soloRental && (
