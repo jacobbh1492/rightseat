@@ -4,6 +4,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useStore, money } from '../store';
 import { money2 } from '../logic';
 import { AIRPORTS, CERTS, SPECIALTIES, AVIONICS, OWNER_TYPES } from '../data';
+import { SHOW_SAMPLES, SCHOOLS_ENABLED } from '../backend/config';
 import { useAuth } from '../backend/auth';
 import { saveCfiProfile, savePlaneListing, findCfiByEmail } from '../backend/profiles';
 import { fetchMyMechanicAccess } from '../backend/maintenance';
@@ -38,7 +39,7 @@ export function Me({ nav }) {
     fetchMyMechanicAccess().then((r) => setHasMech(r.length > 0)).catch(() => {});
     fetchMyPlaneAccess().then((r) => setAccess({ invites: r.filter((x) => x.status === 'invited' && !x.expired).length, planes: r.filter((x) => x.status === 'active').length })).catch(() => {});
   }, [auth?.session?.user?.id]);
-  const displayName = auth?.account?.full_name || pilot.name;
+  const displayName = auth?.account?.full_name || pilot.name || (auth?.session ? 'Your account' : 'Guest');
   const roleLine = !auth?.session ? 'Browsing' : roles.includes('teach') ? 'Instructor' : roles.includes('school') ? 'Flight school' : roles.includes('own') && !roles.includes('learn') ? 'Aircraft owner' : 'Pilot';
 
   const sections = [
@@ -46,7 +47,7 @@ export function Me({ nav }) {
       key: 'fly', mode: 'learn', show: roles.includes('learn') || roles.includes('rent'), title: 'Flying',
       rows: [
         // Sample verification screens for guests only; signed-in users have real checks.
-        ...(auth?.session ? [] : [
+        ...(auth?.session || !SHOW_SAMPLES ? [] : [
           { icon: 'shieldCheck', title: 'Verification (sample)', subtitle: 'How ID, certificate and medical checks work', go: 'Verification' },
           { icon: 'file', title: 'Pilot credentials', subtitle: 'What CFIs and owners see before you fly', go: 'Credentials' },
         ]),
@@ -62,9 +63,9 @@ export function Me({ nav }) {
       rows: [
         ...(auth?.session ? [{ icon: 'shieldCheck', title: 'Get verified', subtitle: me?.live && me.verified ? 'Verified ✓ · students can book you' : 'Required before students can book you', go: 'GetVerified' }] : []),
         { icon: 'user', title: me ? 'Edit CFI profile' : 'Create your CFI profile', subtitle: me ? `${me.name} · ${me.certs.join(', ')}` : 'Hours, pass rate, pricing and planes you fly', go: 'CfiForm', params: { id: myCfiId } },
-        ...(auth?.session ? [] : [{ icon: 'chart', title: 'Instructor dashboard (sample)', subtitle: 'Earnings, payouts, students, debriefs', go: 'CfiDashboard' }]),
-        { icon: 'school', title: 'Flight school', subtitle: me && affiliationFor(me.id) ? `Teaching for ${getSchool(affiliationFor(me.id).schoolId)?.name}` : 'Join a school or see your arrangement', go: 'JoinSchool', params: { cfiId: myCfiId } },
-        { icon: 'dollar', title: 'Plans & fees', subtitle: 'CFI Pro: 0% fees, instant payouts', go: 'Plans' },
+        ...(auth?.session || !SHOW_SAMPLES ? [] : [{ icon: 'chart', title: 'Instructor dashboard (sample)', subtitle: 'Earnings, payouts, students, debriefs', go: 'CfiDashboard' }]),
+        { hide: !SCHOOLS_ENABLED, icon: 'school', title: 'Flight school', subtitle: me && affiliationFor(me.id) ? `Teaching for ${getSchool(affiliationFor(me.id).schoolId)?.name}` : 'Join a school or see your arrangement', go: 'JoinSchool', params: { cfiId: myCfiId } },
+        { icon: 'dollar', title: 'Fees & launch codes', subtitle: 'What Positive Rate charges · redeem a launch code', go: 'Plans' },
         ...(auth?.session ? [{ icon: 'users', title: 'Student requests', subtitle: 'Students who matched with you', go: 'StudentRequests' }] : []),
       ],
     },
@@ -88,14 +89,14 @@ export function Me({ nav }) {
       rows: [{ icon: 'tool', title: 'Mechanic access', subtitle: 'Planes you maintain and invites from owners', go: 'MechanicHome' }],
     },
     {
-      key: 'school', mode: 'teach', show: roles.includes('school'), title: 'Flight school',
+      key: 'school', mode: 'teach', show: SCHOOLS_ENABLED && roles.includes('school'), title: 'Flight school',
       rows: [
         { icon: 'calendar', title: 'School dashboard', subtitle: 'Schedule, instructors, join requests, your share', go: 'SchoolDashboard' },
         { icon: 'school', title: mySchool ? 'Edit school page' : 'Create school page', subtitle: 'Instructors, fleet, programs, reviews', go: 'SchoolForm', params: { id: mySchoolId } },
       ],
     },
   ];
-  const others = sections.filter((x) => !x.show && x.key !== 'mech' && x.key !== 'shared');
+  const others = sections.filter((x) => !x.show && x.key !== 'mech' && x.key !== 'shared' && (SCHOOLS_ENABLED || x.key !== 'school'));
   const mode = nav.mode || 'learn';
   const teachingMode = mode === 'teach';
   const pendingTeach = teaching.filter((r) => r.status === 'Pending').length;
@@ -147,7 +148,7 @@ export function Me({ nav }) {
         <View key={sec.key}>
           <Text style={ms.groupTitle}>{sec.title}</Text>
           <Card style={{ paddingVertical: 2 }}>
-            {sec.rows.map((r, i) => <ListRow key={r.title} first={i === 0} icon={r.icon} title={r.title} subtitle={r.subtitle} onPress={() => nav.push(r.go, r.params || {})} />)}
+            {sec.rows.filter((r) => !r.hide).map((r, i) => <ListRow key={r.title} first={i === 0} icon={r.icon} title={r.title} subtitle={r.subtitle} onPress={() => nav.push(r.go, r.params || {})} />)}
           </Card>
         </View>
       ))}

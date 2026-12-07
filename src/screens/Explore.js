@@ -8,12 +8,15 @@ import { cfiScore } from '../logic';
 import { nextOpening, planeStatus, plural } from '../listingInfo';
 import { Header } from './Details';
 
-const MODES = [
+import { SCHOOLS_ENABLED } from '../backend/config';
+
+const ALL_MODES = [
   { key: 'combo', label: 'Lessons' },
   { key: 'cfi', label: 'Instructors' },
   { key: 'plane', label: 'Planes' },
   { key: 'school', label: 'Schools' },
 ];
+const MODES = ALL_MODES.filter((m) => SCHOOLS_ENABLED || m.key !== 'school');
 const GOALS = ['Discovery flights', 'Private Pilot', 'Instrument', 'Commercial', 'Multi-engine', 'Tailwheel', 'Flight review (BFR)', 'CFI training'];
 const NO_MAX = 9999;
 const DEFAULTS = { airport: 'All', goal: 'Any', price: NO_MAX, glass: false, ifr: false, solo: false, owner: 'Any' };

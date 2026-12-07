@@ -453,7 +453,7 @@ export function RequestLesson({ nav, params }) {
         {!cfi && !!plane && <RenterInsuranceCard />}
         {liveSolo && me.signedIn && !checkoutFlight && <RenterFixes checks={checks} plane={plane} nav={nav} onCheckout={askCheckout} busy={checkoutBusy} err={checkoutErr}
           onCheckoutFlight={() => setCheckoutFlight(true)} student={me.profile?.certificate === 'Student'} />}
-        {blocked && !cfi && plane && !liveSolo && (
+        {blocked && !cfi && plane && !liveSolo && cfis.length > 0 && (
           <Pressable onPress={() => setCfiId(planeOptions.length && getPlane(plane.id) ? (cfis.find((c) => c.aircraftIds.includes(plane.id))?.id || cfis[0].id) : cfis[0].id)}>
             <Text style={{ color: C.blue, fontWeight: '700', marginBottom: 8 }}>Book a checkout with a CFI instead ›</Text>
           </Pressable>

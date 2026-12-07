@@ -498,3 +498,17 @@ export const s = StyleSheet.create({
   stepBtnText: { color: C.navy, fontSize: 22, fontWeight: '800' },
   stepValue: { width: 70, textAlign: 'center', fontWeight: '700', color: C.text },
 });
+
+// Shown to guests on screens that only make sense with an account (inbox, training record).
+export function SignInGate({ nav, icon = 'user', title, body }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#E8EDF5', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={26} color={C.navy} />
+      </View>
+      <Text accessibilityRole="header" style={{ fontWeight: '900', fontSize: 18, color: C.text, marginTop: 14, textAlign: 'center' }}>{title}</Text>
+      <Text style={{ color: C.sub, textAlign: 'center', marginTop: 6, lineHeight: 20 }}>{body}</Text>
+      <Button title="Sign in or create an account" style={{ marginTop: 18, alignSelf: 'stretch' }} onPress={() => nav.push('SignIn')} />
+    </View>
+  );
+}

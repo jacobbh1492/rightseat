@@ -7,13 +7,16 @@ import { C, Button, Icon, Logo, Banner } from '../ui';
 import { useAuth } from '../backend/auth';
 import SignIn from './SignIn';
 
-const ROLES = [
+import { SCHOOLS_ENABLED } from '../backend/config';
+
+const ALL_ROLES = [
   { key: 'learn', icon: 'grad', title: 'Learn to fly', sub: 'Book a vetted instructor and plane' },
   { key: 'rent', icon: 'plane', title: 'Rent a plane', sub: 'I’m already a pilot' },
   { key: 'teach', icon: 'users', title: 'Teach as a CFI', sub: 'Get found by students, get paid' },
   { key: 'own', icon: 'key', title: 'List my plane', sub: 'Earn from rentals, you set the rules' },
   { key: 'school', icon: 'school', title: 'Run a flight school', sub: 'Fleet, instructors and students' },
 ];
+const ROLES = ALL_ROLES.filter((r) => SCHOOLS_ENABLED || r.key !== 'school');
 const STAGES = [
   { key: 'new', title: 'Haven’t started', sub: 'A discovery flight is the best first step', unlocks: 'We’ll show discovery flights near you and what a first lesson looks like.' },
   { key: 'student', title: 'Student pilot', sub: 'Working toward a certificate', unlocks: 'We’ll track your FAA minimums (61.109) and suggest instructors who teach Private Pilot.' },
@@ -42,7 +45,7 @@ export default function Welcome() {
     if (auth?.session) { try { await auth.saveProfile({ roles, airport }); } catch {} local(); }
     else setSignin('new');
   };
-  const browse = () => setProfile({ onboarded: true, guest: true, roles: ['learn', 'rent', 'teach', 'own', 'school'], stage: 'student' });
+  const browse = () => setProfile({ onboarded: true, guest: true, roles: ['learn', 'rent', 'teach', 'own', ...(SCHOOLS_ENABLED ? ['school'] : [])], stage: 'student' });
 
   if (signin) {
     return (
@@ -68,7 +71,7 @@ export default function Welcome() {
             <Text style={w.brand}>Positive Rate</Text>
           </View>
           <Text style={w.h1} accessibilityRole="header">Train. Rent. <Text style={{ color: C.amber }}>Fly.</Text></Text>
-          <Text style={w.lede}>One place for student pilots, renters, instructors, aircraft owners and flight schools.</Text>
+          <Text style={w.lede}>One place for student pilots, renters, instructors and aircraft owners.</Text>
           {BENEFITS.map(([icon, t, s]) => (
             <View key={t} style={w.point} accessible>
               <View style={w.pointIcon}><Icon name={icon} size={20} color={C.amber} /></View>
