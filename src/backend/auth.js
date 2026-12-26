@@ -63,6 +63,15 @@ export function AuthProvider({ children }) {
       if (error) throw error;
       setAccount(data);
     },
+    // Read the signed-in user's profile straight after sign-in (the session state
+    // above hasn't re-rendered yet). Returns null if there's no profile row.
+    loadAccount: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (data) setAccount(data);
+      return data || null;
+    },
     // Re-read the profile (e.g. after payout setup changes payouts_ready).
     refreshAccount: async () => {
       if (!session) return null;

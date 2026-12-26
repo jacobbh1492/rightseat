@@ -55,8 +55,13 @@ export default function Welcome() {
         onSwitch={() => setSignin(signin === 'new' ? 'existing' : 'new')}
         onCancel={() => setSignin(null)}
         onDone={async ({ name }) => {
-          if (signin === 'new') { try { await auth.saveProfile({ name, roles, airport }); } catch {} local(); }
-          // returning users are routed by App once their profile loads
+          if (signin === 'new') { try { await auth.saveProfile({ name, roles, airport }); } catch {} local(); return; }
+          // Logging in: a finished account is routed into the app by App.js once its
+          // profile loads. An account that never finished setup (signed up, then quit)
+          // continues setup here instead of waiting on the sign-in screen forever.
+          let a = null;
+          try { a = await auth.loadAccount(); } catch {}
+          if (!a?.onboarded) { setSignin(null); setStep(1); }
         }}
       />
     );
